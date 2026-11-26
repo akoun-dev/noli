@@ -140,11 +140,14 @@ function OfferCard({
   const contractLabel =
     CONTRACT_TYPE_LABELS[offer.contractType] || offer.contractType;
 
+  // Jamais `opacity: 0` dans un `initial` : si la boucle d'animation
+  // framer-motion ne démarre pas (composant monté après le fetch), le contenu
+  // resterait invisible. On anime uniquement le décalage.
   return (
     <motion.div
-      initial={{ opacity: 0, y: 16 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: -8 }}
+      initial={{ y: 16 }}
+      animate={{ y: 0 }}
+      exit={{ y: -8 }}
       transition={{ duration: 0.35, ease: "easeOut" }}
       whileHover={{ scale: 1.02, y: -4 }}
       className="transition-shadow duration-300 hover:shadow-[var(--hover-shadow)]"
@@ -251,8 +254,8 @@ function OfferCard({
 function EmptyState({ onClear }: { onClear: () => void }) {
   return (
     <motion.div
-      initial={{ opacity: 0, scale: 0.95 }}
-      animate={{ opacity: 1, scale: 1 }}
+      initial={{ scale: 0.95 }}
+      animate={{ scale: 1 }}
       transition={{ duration: 0.4 }}
       className="flex flex-col items-center justify-center py-20 px-6 text-center"
     >
@@ -380,8 +383,8 @@ export function OffersPage() {
         </div>
         <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-12 sm:py-16 text-center">
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
+            initial={{ y: 20 }}
+            animate={{ y: 0 }}
             transition={{ duration: 0.5 }}
           >
             <div className="inline-flex items-center gap-2 bg-primary-foreground/15 rounded-full px-4 py-1.5 mb-5">
@@ -405,8 +408,8 @@ export function OffersPage() {
       <div className="flex-1 mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
         {/* ── Filter Bar ───────────────────────────────────── */}
         <motion.div
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
+          initial={{ y: 12 }}
+          animate={{ y: 0 }}
           transition={{ duration: 0.4, delay: 0.15 }}
           className="bg-card card-shadow rounded-xl p-4 sm:p-5 mb-8"
         >
@@ -552,12 +555,14 @@ export function OffersPage() {
 
         {/* ── Offers Grid ──────────────────────────────────── */}
         {!loading && !error && offers.length > 0 && (
-          <AnimatePresence mode="wait">
+          /* Pas de `mode="wait"` : si une animation de sortie va jamais à son
+             terme, la grille resterait masquée après un changement de filtre. */
+          <AnimatePresence>
             <motion.div
               key={`${categoryFilter}-${insurerFilter}-${contractTypeFilter}-${sortBy}`}
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
+              initial={{ y: 12 }}
+              animate={{ y: 0 }}
+              exit={{ y: -8 }}
               transition={{ duration: 0.3 }}
               aria-live="polite"
               aria-atomic="true"
