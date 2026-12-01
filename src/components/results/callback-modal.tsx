@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Phone, Clock, Loader2, Info } from "lucide-react";
+import { Phone, Clock, CalendarDays, Loader2, Info } from "lucide-react";
 import { useAppStore } from "@/store/app-store";
 import { Button } from "@/components/ui/button";
 import {
@@ -23,7 +23,7 @@ export interface CallbackModalProps {
   open: boolean;
   onClose: () => void;
   offer: InsurerOffer | null;
-  onSubmit: (phone: string, preferredTime: string) => Promise<void>;
+  onSubmit: (phone: string, preferredDate: string, preferredTime: string) => Promise<void>;
 }
 
 export function CallbackModal({
@@ -34,6 +34,7 @@ export function CallbackModal({
 }: CallbackModalProps) {
   const { personalInfo } = useAppStore()
   const [phone, setPhone] = useState(personalInfo.phone || "")
+  const [preferredDate, setPreferredDate] = useState("")
   const [preferredTime, setPreferredTime] = useState("matin")
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState("")
@@ -42,6 +43,7 @@ export function CallbackModal({
   useEffect(() => {
     if (open) {
       setPhone(personalInfo.phone || "")
+      setPreferredDate("")
       setPreferredTime("matin")
       setError("")
     }
@@ -57,12 +59,16 @@ export function CallbackModal({
       setError("Numéro de téléphone invalide")
       return
     }
+    if (!preferredDate) {
+      setError("Veuillez choisir un jour de rappel")
+      return
+    }
     setSubmitting(true)
     setError("")
     try {
-      await onSubmit(trimmed, preferredTime)
-    } catch {
-      setError("Une erreur est survenue. Veuillez réessayer.")
+      await onSubmit(trimmed, preferredDate, preferredTime)
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Une erreur est survenue. Veuillez réessayer.")
     } finally {
       setSubmitting(false)
     }
@@ -107,6 +113,25 @@ export function CallbackModal({
                 {error}
               </p>
             )}
+          </div>
+
+          {/* Time slot */}
+          <div className="space-y-2">
+            <label htmlFor="callback-date" className="text-sm font-medium text-foreground">
+              Jour souhaité
+            </label>
+            <div className="relative">
+              <CalendarDays className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+              <input
+                id="callback-date"
+                type="date"
+                value={preferredDate}
+                min={new Date().toISOString().slice(0, 10)}
+                onChange={e => { setPreferredDate(e.target.value); setError("") }}
+                disabled={submitting}
+                className="w-full rounded-lg border border-border bg-background py-2.5 pl-10 pr-3 text-sm text-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30"
+              />
+            </div>
           </div>
 
           {/* Time slot */}

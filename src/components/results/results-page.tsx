@@ -326,15 +326,16 @@ export function ResultsPage() {
     setCallbackModalOpen(true)
   }
 
-  const handleCallbackSubmit = async (phone: string, preferredTime: string) => {
+  const handleCallbackSubmit = async (phone: string, preferredDate: string, preferredTime: string) => {
     if (!selectedCallOffer) return
 
     const res = await fetch("/api/contact/request-callback", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        phone,
-        preferredTime,
+         phone,
+         preferredDate,
+         preferredTime,
         insurerName: selectedCallOffer.insurerName,
         insurerId: selectedCallOffer.insurerId,
         personalInfo,

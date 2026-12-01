@@ -3,18 +3,16 @@
 import Image from "next/image";
 import { MapPin, Phone, Mail } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
-import { useAppStore } from "@/store/app-store";
 
-const noliLinks: { label: string; view: string }[] = [
-  { label: "Offres", view: "offers" },
-  { label: "À propos", view: "about" },
-  { label: "Contact", view: "contact" },
-  { label: "FAQ", view: "faq" },
-  { label: "Mentions légales", view: "mentions-legales" },
+const noliLinks: { label: string; href: string }[] = [
+  { label: "Offres", href: "/offres" },
+  { label: "À propos", href: "/a-propos" },
+  { label: "Contact", href: "/contact" },
+  { label: "FAQ", href: "/faq" },
+  { label: "Mentions légales", href: "/mentions-legales" },
 ];
 
 export function Footer() {
-  const setView = useAppStore((s) => s.setView);
   return (
     <footer id="footer" className="mt-auto w-full bg-brand-panel text-secondary-foreground">
       <div className="h-1 w-full bg-accent" />
@@ -48,13 +46,13 @@ export function Footer() {
             <ul className="flex flex-col gap-3">
               {noliLinks.map((link) => (
                 <li key={link.label}>
-                  <button
-                    onClick={() => setView(link.view as never)}
+                  <a
+                    href={link.href}
                     className="group inline-flex items-center gap-1.5 text-sm text-secondary-foreground/90 transition-colors hover:text-accent"
                   >
                     <span className="inline-block h-1 w-1 rounded-full bg-accent/60 transition-colors group-hover:bg-accent" />
                     {link.label}
-                  </button>
+                  </a>
                 </li>
               ))}
             </ul>

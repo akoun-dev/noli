@@ -281,6 +281,18 @@ describe("createQuoteSchema (F-02)", () => {
     expect(res.success).toBe(true);
     if (res.success) expect(res.data.offer.features).toEqual(["a", "b"]);
   });
+
+  it("accepte les identifiants numériques renvoyés par Supabase", () => {
+    const res = createQuoteSchema.safeParse({
+      ...validBody,
+      offer: { ...validBody.offer, id: 16, insurerId: 6 },
+    });
+    expect(res.success).toBe(true);
+    if (res.success) {
+      expect(res.data.offer.id).toBe("16");
+      expect(res.data.offer.insurerId).toBe("6");
+    }
+  });
 });
 
 describe("contactMessageSchema (F-04)", () => {
@@ -302,6 +314,18 @@ describe("contactMessageSchema (F-04)", () => {
 describe("requestCallbackSchema (F-04)", () => {
   it("accepte une demande valide", () => {
     expect(requestCallbackSchema.safeParse({ phone: "0700000000", insurerName: "SandyAssur" }).success).toBe(true);
+  });
+
+  it("accepte une date et un identifiant assureur numériques", () => {
+    const res = requestCallbackSchema.safeParse({
+      phone: "0700000000",
+      insurerName: "SandyAssur",
+      insurerId: 6,
+      preferredDate: "2026-12-02",
+      preferredTime: "matin",
+    });
+    expect(res.success).toBe(true);
+    if (res.success) expect(res.data.insurerId).toBe("6");
   });
 
   it("rejette l'absence de téléphone ou d'assureur", () => {

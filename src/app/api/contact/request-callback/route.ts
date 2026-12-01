@@ -20,14 +20,15 @@ export async function POST(request: NextRequest) {
         { status: 400 }
       );
     }
-    const { phone, preferredTime, insurerName, insurerId, personalInfo } = parsed.data;
+    const { phone, preferredDate, preferredTime, insurerName, insurerId, personalInfo } = parsed.data;
+    const preferredSlot = [preferredDate, preferredTime].filter(Boolean).join(" — ") || "Non spécifié";
 
     // Envoi d'email de confirmation au client (si email fourni) — SMTP principal, Resend en fallback
     if (personalInfo?.email && isEmailConfigured()) {
       sendCallbackConfirmation(
         personalInfo.email,
         insurerName,
-        preferredTime || "Non spécifié"
+        preferredSlot
       ).catch(err => console.error("[callback] Erreur email:", err));
     }
 
@@ -45,6 +46,7 @@ export async function POST(request: NextRequest) {
 
       const callbackData = JSON.stringify({
         phone,
+        preferredDate: preferredDate || null,
         preferredTime: preferredTime || null,
         clientName,
         clientFirstName: personalInfo?.firstName || null,
@@ -60,7 +62,7 @@ export async function POST(request: NextRequest) {
             user_id: ip.profileId,
             type: "CALLBACK",
             title: "📞 Demande de rappel",
-            message: `${clientName} — ${phone}${preferredTime ? ` (${preferredTime})` : ""}`,
+            message: `${clientName} — ${phone}${preferredSlot !== "Non spécifié" ? ` (${preferredSlot})` : ""}`,
             link: callbackData,
           });
           if (notifErr) throw notifErr;
@@ -82,7 +84,7 @@ export async function POST(request: NextRequest) {
             user_id: ap.id,
             type: "CALLBACK",
             title: "📞 Demande de rappel",
-            message: `${clientName} — ${phone}${preferredTime ? ` (${preferredTime})` : ""}`,
+            message: `${clientName} — ${phone}${preferredSlot !== "Non spécifié" ? ` (${preferredSlot})` : ""}`,
             link: callbackData,
           });
           if (notifErr) throw notifErr;

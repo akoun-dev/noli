@@ -55,8 +55,10 @@ export const createQuoteSchema = z.object({
   coverageNeeds: coverageNeedsSchema.partial().optional(),
   offer: z
     .object({
-      id: z.string().optional(),
-      insurerId: z.string().optional(),
+      // Les IDs Supabase peuvent être renvoyés comme nombres (colonnes
+      // bigint) alors que le modèle client les expose comme chaînes.
+      id: z.coerce.string().optional(),
+      insurerId: z.coerce.string().optional(),
       insurerName: z.string().trim().min(1, "L'assureur est requis").max(160),
       name: z.string().max(200).optional(),
       coverageType: z.string().max(80).optional(),
@@ -86,9 +88,10 @@ export const contactMessageSchema = z.object({
 /* ── Demande de rappel (POST public /api/contact/request-callback) ───── */
 export const requestCallbackSchema = z.object({
   phone: z.string().trim().min(1, "Le numéro de téléphone est requis").max(40),
+  preferredDate: z.string().trim().max(10).nullish(),
   preferredTime: z.string().trim().max(120).nullish(),
   insurerName: z.string().trim().min(1, "L'assureur est requis").max(160),
-  insurerId: z.string().max(64).nullish(),
+  insurerId: z.coerce.string().max(64).nullish(),
   personalInfo: z
     .object({
       firstName: z.string().trim().max(120).nullish(),

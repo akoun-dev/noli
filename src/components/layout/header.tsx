@@ -35,19 +35,19 @@ import { useAppStore } from "@/store/app-store";
 import { getInitials } from "@/lib/utils";
 
 const navItemsPublic = [
-  { label: "ACCUEIL", action: "landing" as const },
-  { label: "OFFRES", action: "offers" as const },
-  { label: "À PROPOS", action: "about" as const },
-  { label: "FAQ", action: "faq" as const },
-  { label: "CONTACT", action: "contact" as const },
+  { label: "ACCUEIL", action: "landing" as const, href: "/" },
+  { label: "OFFRES", action: "offers" as const, href: "/offres" },
+  { label: "À PROPOS", action: "about" as const, href: "/a-propos" },
+  { label: "FAQ", action: "faq" as const, href: "/faq" },
+  { label: "CONTACT", action: "contact" as const, href: "/contact" },
 ];
 
 const navItemsPrivate = [
-  { label: "ACCUEIL", action: "landing" as const },
-  { label: "OFFRES", action: "offers" as const },
-  { label: "À PROPOS", action: "about" as const },
-  { label: "FAQ", action: "faq" as const },
-  { label: "CONTACT", action: "contact" as const },
+  { label: "ACCUEIL", action: "landing" as const, href: "/" },
+  { label: "OFFRES", action: "offers" as const, href: "/offres" },
+  { label: "À PROPOS", action: "about" as const, href: "/a-propos" },
+  { label: "FAQ", action: "faq" as const, href: "/faq" },
+  { label: "CONTACT", action: "contact" as const, href: "/contact" },
 ];
 
 export function Header() {
@@ -95,9 +95,9 @@ export function Header() {
           {navItems.map((item) => {
             const active = isActive(item.action);
             return (
-              <button
+              <a
                 key={item.label}
-                onClick={() => handleNav(item.action)}
+                href={item.href}
                 className={`relative text-sm font-medium uppercase tracking-wide transition-colors ${
                   active
                     ? "text-primary"
@@ -116,7 +116,7 @@ export function Header() {
                     }}
                   />
                 )}
-              </button>
+              </a>
             );
           })}
         </nav>
@@ -240,9 +240,10 @@ export function Header() {
               <nav className="flex flex-col gap-1 p-4">
                 {navItems.map((item, i) => {
                   const active = isActive(item.action);
-                  return (
-                    <motion.button
+                    return (
+                    <motion.a
                       key={item.label}
+                      href={item.href}
                       // Items TOUJOURS visibles (opacité à 1) : l'animation n'est
                       // qu'un enhancement (glissement), pas un prérequis d'affichage.
                       initial={{ x: 20 }}
@@ -256,7 +257,7 @@ export function Header() {
                       }`}
                     >
                       {item.label}
-                    </motion.button>
+                    </motion.a>
                   );
                 })}
               </nav>
